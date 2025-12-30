@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Core Intelligence OS - Multiverse Edition</title>
+    <style>
+        :root {
+            --accent: #00ff88;
+            --bg: #050505;
+            --glass: rgba(255, 255, 255, 0.05);
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            background: var(--bg);
+            color: white;
+            font-family: 'Segoe UI', sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: absolute;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle, #00ff8811 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: move 100s linear infinite;
+            z-index: -1;
+        }
+
+        @keyframes move {
+            from { transform: translateY(0); }
+            to { transform: translateY(-50%); }
+        }
+
+        .system-card {
+            width: 600px;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 40px;
+            padding: 50px;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+        }
+
+        .orb-wrapper {
+            position: relative;
+            width: 200px; height: 200px;
+            margin: 0 auto 30px;
+        }
+
+        .orb-inner {
+            width: 100%; height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+            opacity: 0.2;
+            transition: 0.5s;
+        }
+
+        .listening .orb-inner {
+            animation: pulse 0.5s infinite alternate;
+            opacity: 0.6;
+            background: radial-gradient(circle, #ff3333 0%, transparent 70%);
+        }
+
+        @keyframes pulse {
+            to { transform: scale(1.3); }
+        }
+
+        #status-label {
+            font-size: 12px;
+            letter-spacing: 4px;
+            color: var(--accent);
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        #chat-output {
+            font-size: 24px;
+            font-weight: 300;
+            margin: 20px 0;
+            min-height: 80px;
+            line-height: 1.4;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        button {
+            background: transparent;
+            color: white;
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 12px 30px;
+            border-radius: 100px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background: var(--accent);
+            color: black;
+            border-color: var(--accent);
+            box-shadow: 0 0 20px var(--accent);
+        }
+
+        .console {
+            margin-top: 30px;
+            font-family: monospace;
+            font-size: 11px;
+            color: #666;
+            text-align: left;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="system-card" id="mainCore">
+    <div id="status-label">Multiverse Core Active</div>
+    
+    <div class="orb-wrapper">
+        <div class="orb-inner" id="orb"></div>
+    </div>
+
+    <div id="chat-output">System Online. Who do you want to talk to?</div>
+
+    <div class="controls">
+        <button onclick="startListening()">INITIATE VOICE</button>
+        <button onclick="location.reload()">REBOOT AI</button>
+    </div>
+
+    <div class="console" id="console">
+        [SYS] Goku & Light Mode: Loaded <br>
+        [SYS] WhatsApp Messaging: Ready <br>
+        [SYS] Interface: Full-Screen Enabled
+    </div>
+</div>
+
+<script>
+    const output = document.getElementById('chat-output');
+    const orb = document.getElementById('orb');
+    const statusLabel = document.getElementById('status-label');
+    const log = document.getElementById('console');
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const recognition = new SpeechRecognition();
+    const synth = window.speechSynthesis;
+
+    // Music Player Setup
+    const music = new Audio();
+
+    recognition.continuous = false;
+    recognition.lang = 'en-US';
+
+    let currentMode = "standard"; 
+    let voicePitch = 1;
+
+    function speak(text) {
+        synth.cancel();
+        const msg = new SpeechSynthesisUtterance(text);
+        msg.pitch = voicePitch;
+        msg.rate = 1;
+        output.innerText = text;
+        statusLabel.innerText = "Transmitting...";
+        synth.speak(msg);
+        msg.onend = () => { statusLabel.innerText = "System Standby"; };
+    }
+
+    function startListening() {
+        recognition.start();
+        document.getElementById('mainCore').classList.add('listening');
+        statusLabel.innerText = "Analyzing Audio...";
+    }
+
+    recognition.onresult = (event) => {
+        const cmd = event.results[0][0].transcript.toLowerCase();
+        document.getElementById('mainCore').classList.remove('listening');
+        processCommand(cmd);
+    };
+
+    function processCommand(cmd) {
+        log.innerHTML += `<br>[USER]: ${cmd}`;
+
+        // --- NEW MUSIC COMMANDS ---
+        
+        // Command 1: play golden brown
+        if(cmd.includes('play golden brown')) {
+            speak("Playing Golden Brown Orchestral.");
+            music.src = "ytmp3free.cc_golden-brown-x-love-story-orchestral-arr-by-witch-requiem-youtubemp3free.org.mp3";
+            music.play();
+            return;
+        }
+
+        // Command 2: play slowed version
+        if(cmd.includes('play slowed version')) {
+            speak("Playing Golden Brown Slowed TikTok version.");
+            music.src = "ytmp3free.cc_golden-brown-x-love-story-slowed-tiktok-version-djboi-youtubemp3free.org.mp3";
+            music.play();
+            return;
+        }
+
+        // Command 3: play output
+        if(cmd.includes('play output')) {
+            speak("Playing TTS Output.");
+            music.src = "mp3-output-ttsfree.com.mp3";
+            music.play();
+            return;
+        }
+
+        // Command 4: pause song
+        if(cmd.includes('pause song') || cmd.includes('stop music')) {
+            speak("Music paused.");
+            music.pause();
+            return;
+        }
+
+        // --- EXISTING COMMANDS ---
+
+        if(cmd.includes('full screen') || cmd.includes('maximize')) {
+            document.documentElement.requestFullscreen();
+            speak("System entering full screen mode. Immersive interface active.");
+            return;
+        }
+
+        if(cmd.includes('activate goku mode')) {
+            currentMode = "goku";
+            voicePitch = 1.1;
+            speak("Hey! I'm Goku! I heard there's someone strong around here! Let's get started!");
+            return;
+        }
+        if(cmd.includes('activate light yagami mode') || cmd.includes('activate kira mode')) {
+            currentMode = "light";
+            voicePitch = 0.8;
+            speak("I am the God of the new world. Justice will be served. What is the name you want me to process?");
+            return;
+        }
+
+        if(cmd.includes('hello') || cmd.includes('hi')) {
+            if(currentMode === "goku") speak("Yo! Ready for some training today?");
+            else if(currentMode === "light") speak("Greetings. Don't waste my time, I have a world to clean.");
+            else speak("Hello. System operational. How can I assist?");
+        }
+
+        else if(cmd.includes('message to')) {
+            let parts = cmd.split('message to');
+            let data = parts[1].trim();
+            let name = data.split(' ')[0];
+            let message = data.replace(name, '').trim();
+            if(currentMode === "light") speak(`Writing ${name}'s message in the digital notebook.`);
+            else speak(`Sending message to ${name} on WhatsApp.`);
+            window.open(`https://web.whatsapp.com/send?text=${encodeURIComponent(message)}`, '_blank');
+        }
+
+        else if(cmd.includes('open')) {
+            let app = cmd.replace('open', '').trim();
+            speak(`Opening ${app}. Protocol initiated.`);
+            window.open(`https://www.${app.replace(/\s/g, "")}.com`, '_blank');
+        }
+
+        else if(cmd.includes('shutdown')) {
+            speak(currentMode === "light" ? "The mission is complete. Goodbye." : "See ya! Taking a break for some food!");
+            setTimeout(() => { window.close(); }, 2500);
+        }
+
+        else {
+            speak("System processed command: " + cmd);
+        }
+    }
+
+    recognition.onerror = () => {
+        document.getElementById('mainCore').classList.remove('listening');
+        statusLabel.innerText = "Connection Error";
+    };
+</script>
+
+</body>
+</html>
